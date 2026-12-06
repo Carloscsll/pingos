@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="img/favicon.jpg">
+<meta property="og:image" content="img/logo.png">
+<title>Pingo's — Menú Digital</title>
+<meta name="description" content="Pide pollo frito, hamburguesas, alitas, combos y desayunos de Pingo's directo por WhatsApp.">
+<meta name="theme-color" content="#f7cc42">
+<style>
+:root{
+  --red:#c8102e; --red-d:#9d0b23; --yellow:#f7cc42; --cream:#fff8ec; --ink:#2a1a14; --muted:#7a6a60;
+  --card:#ffffff; --line:#f0e2cc; --green:#25d366; --green-d:#128c4a;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--cream);color:var(--ink);padding-bottom:96px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea{font:inherit}
+.display{font-family:Impact,"Arial Black",sans-serif;letter-spacing:.02em;text-transform:uppercase}
+
+header{background:var(--yellow);color:#5a1a10;text-align:center;padding:14px 16px 16px;border-bottom:6px solid var(--red)}
+header h1{font-size:clamp(40px,10vw,64px);line-height:1;color:var(--yellow);text-shadow:3px 3px 0 var(--red-d)}
+header .logo{display:block;width:min(92%,380px);height:auto;margin:0 auto}
+header>p{margin-top:2px;font-size:15px;line-height:1.5}
+header>p b{color:var(--red);font-size:16px}
+
+nav{position:sticky;top:0;z-index:20;background:var(--cream);border-bottom:2px solid var(--line);display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;padding:8px 14px;border-radius:999px;background:#fff;border:2px solid var(--line);font-weight:700;font-size:14px;white-space:nowrap}
+nav button.on{background:var(--red);border-color:var(--red);color:#fff}
+
+main{max-width:760px;margin:0 auto;padding:0 14px}
+section{padding-top:22px}
+section h2{font-size:30px;color:var(--red);margin-bottom:4px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+.grid{display:grid;gap:10px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;text-align:left;width:100%;transition:transform .12s,border-color .12s}
+.item:hover{border-color:var(--yellow)}
+.item:active{transform:scale(.98)}
+.ph{position:relative;flex:none;width:84px;height:84px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#ffe9a8,#ffc928);display:grid;place-items:center;font-size:34px}
+.ph::before{content:attr(data-e)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff8ec}
+.hero-ph{width:100%;height:170px;border-radius:14px;margin:6px 0 4px;font-size:64px}
+.item .txt{flex:1;min-width:0}
+.item h3{font-size:17px;text-transform:uppercase;letter-spacing:.02em}
+.item p{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.35}
+.item .price{font-weight:800;font-size:20px;color:var(--red);white-space:nowrap;text-align:right}
+.item .price small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.add{flex:none;width:38px;height:38px;border-radius:50%;background:var(--yellow);font-size:24px;font-weight:800;line-height:1;display:grid;place-items:center;color:var(--ink)}
+.badge{display:inline-block;background:var(--yellow);font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+
+/* overlay / sheets */
+.ov{position:fixed;inset:0;background:rgba(30,10,5,.55);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--cream);border-radius:22px 22px 0 0;max-height:92vh;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .25s ease;max-width:560px;margin:0 auto;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.sheet.open{transform:none}
+.sheet header{background:none;color:var(--ink);border:0;padding:16px 18px 6px;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.sheet header h3{font-size:24px;color:var(--red);line-height:1.1}
+.sheet header p{font-size:13px;color:var(--muted);margin-top:4px}
+.x{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid var(--line);font-size:18px}
+.body{overflow-y:auto;padding:8px 18px 14px;flex:1}
+.foot{padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:2px solid var(--line);background:#fff;border-radius:0}
+.grp{margin:12px 0}
+.grp h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.grp h4 em{color:var(--red);font-style:normal}
+.opt{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:6px;cursor:pointer;font-weight:600}
+.opt:has(input:checked){border-color:var(--red);background:#fff2f3}
+.opt input{accent-color:var(--red);width:18px;height:18px}
+.opt span.p{margin-left:auto;color:var(--muted);font-size:14px}
+textarea,input[type=text]{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;outline:none}
+textarea:focus,input[type=text]:focus{border-color:var(--red)}
+textarea{resize:none;height:64px}
+label.f{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+.err{border-color:var(--red)!important}
+
+.qty{display:inline-flex;align-items:center;background:#fff;border:2px solid var(--line);border-radius:999px}
+.qty button{width:36px;height:36px;font-size:20px;font-weight:800;color:var(--red)}
+.qty b{min-width:26px;text-align:center}
+.row{display:flex;gap:10px;align-items:center}
+.btn{flex:1;background:var(--red);color:#fff;font-weight:800;padding:14px;border-radius:14px;font-size:16px;display:flex;justify-content:space-between;gap:10px}
+.btn:active{background:var(--red-d)}
+.btn.wa{background:var(--green);justify-content:center;gap:8px}
+.btn.wa:active{background:var(--green-d)}
+
+/* cart bar */
+#bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;max-width:560px;margin:0 auto;transform:translateY(160%);transition:transform .25s}
+#bar.show{transform:none}
+#bar .btn{box-shadow:0 6px 20px rgba(200,16,46,.45);align-items:center}
+#bar .n{background:var(--yellow);color:var(--ink);border-radius:999px;min-width:26px;height:26px;display:inline-grid;place-items:center;font-size:14px;padding:0 7px;margin-right:8px}
+
+/* cart lines */
+.line{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.line .top{display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.line .det{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.line .bot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.line .rm{color:var(--red);font-size:13px;font-weight:700;text-decoration:underline}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.total{display:flex;justify-content:space-between;font-size:20px;font-weight:800;margin-bottom:10px}
+.note{font-size:12px;color:var(--muted);margin-bottom:10px}
+.empty{text-align:center;color:var(--muted);padding:30px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 16px 10px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1><img class="logo" src="img/logo.png" alt="Pingo's Restaurante"></h1>
+  <p>Arma tu pedido y envíalo por WhatsApp<br><b>🛵 Pedidos a domicilio GRATIS</b></p>
+</header>
+<nav id="nav"></nav>
+<main id="menu"></main>
+<footer>Precios en pesos mexicanos. Tu pedido se confirma por WhatsApp.</footer>
+
+<div id="bar"><button class="btn" id="barBtn"><span><span class="n" id="barN">0</span>Ver pedido</span><span id="barT">$0</span></button></div>
+
+<div class="ov" id="ov"></div>
+
+<!-- item sheet -->
+<div class="sheet" id="itemSheet" role="dialog" aria-modal="true">
+  <header><div><h3 class="display" id="iName"></h3><p id="iDesc"></p></div><button class="x" data-close aria-label="Cerrar">✕</button></header>
+  <div class="body" id="iBody"></div>
+  <div class="foot"><div class="row">
+    <div class="qty"><button id="iMinus" aria-label="Menos">−</button><b id="iQty">1</b><button id="iPlus" aria-label="Más">+</button></div>
+    <button class="btn" id="iAdd"><span>Agregar</span><span id="iTotal"></span></button>
+  </div></div>
+</div>
+
+<!-- cart sheet -->
+<div class="sheet" id="cartSheet" role="dialog" aria-modal="true">
+  <header><div><h3 class="display">Tu pedido</h3></div><button class="x" data-close aria-label="Cerrar">✕</button></header>
+  <div class="body" id="cBody"></div>
+  <div class="foot" id="cFoot"></div>
+</div>
+
+<script>
+/* ================== CONFIGURACIÓN ================== */
+const WHATSAPP = "524493095956";   // número del negocio: código de país (52) + 10 dígitos, sin + ni espacios
+const NEGOCIO  = "Pingo's";
+/* =================================================== */
+
+const SABORES = {key:"sabor", label:"Sabor", req:true, choices:[{l:"BBQ"},{l:"Buffalo"},{l:"Mango Habanero"}]};
+
+const MENU = [
+ {id:"pollo", name:"Pollo frito", emoji:"🍗", sub:"Incluyen papas fritas, ensalada de col y aderezo ranch.", items:[
+  {id:"pf", img:"img/comida.jpg", name:"Pollo frito estilo Kentucky", desc:"Piezas de pollo frito con papas, ensalada de col y aderezo ranch.", price:0, groups:[
+    {key:"pz", label:"Piezas", req:true, choices:[{l:"2 piezas",p:70},{l:"4 piezas",p:120},{l:"6 piezas",p:170},{l:"8 piezas",p:220},{l:"10 piezas",p:270}], def:3}
+  ]},
+ ]},
+ {id:"hamb", name:"Hamburguesas", emoji:"🍔", sub:"Todas incluyen papas a la francesa.", items:[
+  {id:"hp", img:"img/hpollo.jpg", name:"Pollo Crujiente", desc:"Pechuga de pollo empanizada, queso, lechuga, tomate, cebolla, pepinillos, jalapeño y papas a la francesa.", price:80},
+  {id:"hr", img:"img/hres.jpg", name:"Res", desc:"Carne de res, queso, lechuga, tomate, cebolla, pepinillos, jalapeño y papas a la francesa.", price:80},
+  {id:"bs", img:"img/hbufalo.jpg", name:"Sándwich Búfalo", desc:"Pan brioche, pechuga de pollo empanizada bañada en salsa búfalo, aderezo y papas a la francesa.", price:80},
+  {id:"hb", img:"img/hbbq.jpg", name:"Hamburguesa BBQ", desc:"Carne de res, tocino, aro de cebolla, salsa BBQ, queso y papas a la francesa.", price:90},
+ ]},
+ {id:"combos", name:"Combos", emoji:"🔥", sub:"El mejor precio para compartir.", items:[
+  {id:"pfam", img:"img/pfam.jpg", name:"Pack Familiar", desc:"10 piezas de pollo estilo Kentucky, puré de papa, ensalada de col, aderezo ranch y 6 bisquets.", price:290},
+  {id:"comp", img:"img/comida.jpg", name:"Comida Completa", desc:"8 piezas de pollo estilo Kentucky, ensalada de col grande, puré de papa grande, aderezo ranch y 2 bisquets.", price:240},
+  {id:"pind", img:"img/pindiv.jpg", name:"Pack Individual", desc:"Hamburguesa de pollo o de res, papas a la francesa y una pieza de pollo estilo Kentucky.", price:110, groups:[
+    {key:"h", label:"Hamburguesa", req:true, choices:[{l:"De pollo"},{l:"De res"}]}
+  ]},
+  {id:"asado", img:"img/asado.jpg", name:"Pollo Asado + Mole", desc:"Pollo completo, arroz, salsa verde o roja, ensalada de lechuga y ½ litro de mole con pollo.", price:180, groups:[
+    {key:"mole", label:"Mole", req:true, choices:[{l:"Mole ranchero"},{l:"Mole poblano"}]},
+    {key:"salsa", label:"Salsa", req:true, choices:[{l:"Salsa verde"},{l:"Salsa roja"}]}
+  ]},
+  {id:"samp", img:"img/sampler.jpg", name:"Pingo's Sampler", desc:"Alitas, boneless, aros de cebolla, dedos de queso, pollo frito, papas y aderezos.", price:350, tag:"Para compartir"},
+ ]},
+ {id:"alitas", name:"Alitas y Boneless", emoji:"🌶️", sub:"Incluyen papas fritas, apio y zanahoria con aderezo ranch.", items:[
+  {id:"al", img:"img/alitas.jpg", name:"Alitas · 8 piezas", desc:"Elige tu sabor.", price:100, groups:[SABORES]},
+  {id:"bo", img:"img/alitas.jpg", name:"Boneless · 10 piezas", desc:"Elige tu sabor.", price:120, groups:[SABORES]},
+ ]},
+ {id:"desa", name:"Desayunos", emoji:"🍳", sub:"Incluyen café americano con refill.", items:[
+  {id:"da", img:"img/desayuno.jpg", name:"Desayuno Americano", desc:"Huevos al gusto, tocino, hotcake o waffle y papa hashbrown.", price:80, groups:[
+    {key:"hv", label:"Huevos", req:true, choices:[{l:"Estrellados"},{l:"Revueltos"},{l:"Tibios / Poché"}]},
+    {key:"bs", label:"Acompañar con", req:true, choices:[{l:"Hotcakes"},{l:"Waffle"}]}
+  ]},
+  {id:"bp", img:"img/burrito.jpg", name:"Burrito Pingo's", desc:"Pechuga de pollo empanizada, huevo, papa hashbrown y queso.", price:80},
+  {id:"cw", img:"img/waffle.jpg", name:"Chicken Waffle", desc:"Un delicioso waffle, pechuga de pollo empanizada, tocino y mermelada.", price:80},
+ ]},
+ {id:"otros", name:"Pollo y Snacks", emoji:"🧅", sub:"", items:[
+  {id:"pr", name:"Pollo rostizado", desc:"", price:150},
+  {id:"ep", img:"img/ensalada.jpg", name:"Ensalada de pollo", desc:"Lechuga italiana, zanahoria, pepino, fresa, manzana, arándanos y crutones, con pechuga de pollo.", price:80},
+  {id:"ac", name:"Aros de cebolla", desc:"", price:50},
+  {id:"pa", name:"Papas fritas", desc:"", price:30},
+  {id:"dq", name:"Dedos de queso", desc:"", price:70},
+ ]},
+ {id:"beb", name:"Bebidas", emoji:"🥤", sub:"Precio por confirmar al responder tu pedido.", items:[
+  {id:"b1", name:"Refresco", desc:"", price:null},
+  {id:"b2", name:"Malteada", desc:"", price:null},
+  {id:"b3", name:"Agua de sabor", desc:"", price:null},
+  {id:"b4", name:"Agua natural", desc:"", price:null},
+  {id:"b5", name:"Café", desc:"", price:null},
+  {id:"b6", name:"Smoothie", desc:"", price:null},
+ ]},
+];
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const money = n => "$" + n.toLocaleString("es-MX");
+const photo = (i, e, cls="") => `<span class="ph ${cls}" data-e="${e}">${i.img ? `<img src="${i.img}" alt="${esc(i.name)}" loading="lazy" onerror="this.remove()">` : ""}</span>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ALL = Object.fromEntries(MENU.flatMap(c => c.items.map(i => [i.id, i])));
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem("pingos_cart") || "[]").filter(l => ALL[l.id]); } catch(e){}
+let info = {nombre:"", tipo:"Recoger", dir:"", notas:""};
+try { Object.assign(info, JSON.parse(localStorage.getItem("pingos_info") || "{}")); } catch(e){}
+const save = () => { try { localStorage.setItem("pingos_cart", JSON.stringify(cart)); localStorage.setItem("pingos_info", JSON.stringify(info)); } catch(e){} };
+
+const unit = (item, sel) => (item.price || 0) + (item.groups||[]).reduce((s,g) => {
+  const c = g.choices.find(c => c.l === sel[g.key]); return s + (c && c.p || 0);
+}, 0);
+const lineTotal = l => l.price == null ? 0 : l.price * l.qty;
+const fromPrice = i => {
+  if (i.price == null) return null;
+  const add = (i.groups||[]).reduce((s,g) => s + Math.min(...g.choices.map(c => c.p || 0)), 0);
+  return i.price + add;
+};
+const hasUnpriced = () => cart.some(l => l.price == null);
+const cartTotal = () => cart.reduce((s,l) => s + lineTotal(l), 0);
+const cartCount = () => cart.reduce((s,l) => s + l.qty, 0);
+
+/* ---------- render menú ---------- */
+$("#nav").innerHTML = MENU.map(c => `<button data-go="${c.id}">${c.emoji} ${esc(c.name)}</button>`).join("");
+$("#menu").innerHTML = MENU.map(c => `
+  <section id="${c.id}">
+    <h2 class="display">${c.emoji} ${esc(c.name)}</h2>
+    ${c.sub ? `<div class="sub">${esc(c.sub)}</div>` : ""}
+    <div class="grid">${c.items.map(i => {
+      const fp = fromPrice(i);
+      const multi = (i.groups||[]).some(g => g.choices.some(c => c.p));
+      return `<button class="item" data-item="${i.id}">
+        ${photo(i, c.emoji)}
+        <div class="txt"><h3>${esc(i.name)}${i.tag ? `<span class="badge">${esc(i.tag)}</span>` : ""}</h3>${i.desc ? `<p>${esc(i.desc)}</p>` : ""}</div>
+        <div class="price">${fp == null ? `<small>Consultar</small>` : `${multi ? "<small>desde</small>" : ""}${money(fp)}`}</div>
+        <span class="add" aria-hidden="true">+</span></button>`;
+    }).join("")}</div>
+  </section>`).join("");
+
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]");
+  if (g) { const y = document.getElementById(g.dataset.go).getBoundingClientRect().top + scrollY - 70; window.scrollTo({top:y, behavior:"smooth"}); }
+  const it = e.target.closest("[data-item]");
+  if (it) openItem(it.dataset.item);
+});
+
+// resaltar categoría activa
+const io = new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting) document.querySelectorAll("#nav button").forEach(b => {
+    const on = b.dataset.go === en.target.id; b.classList.toggle("on", on);
+    if (on) { const n = $("#nav"); n.scrollTo({left: b.offsetLeft - (n.clientWidth - b.offsetWidth)/2, behavior:"smooth"}); }
+  });
+}), {rootMargin:"-130px 0px -70% 0px"});
+document.querySelectorAll("main section").forEach(s => io.observe(s));
+
+/* ---------- sheets ---------- */
+function openSheet(id){ $("#ov").classList.add("open"); $(id).classList.add("open"); document.body.style.overflow="hidden"; }
+function closeSheets(){ document.querySelectorAll(".sheet.open").forEach(s => s.classList.remove("open")); $("#ov").classList.remove("open"); document.body.style.overflow=""; }
+$("#ov").onclick = closeSheets;
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeSheets);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheets(); });
+
+/* ---------- ventana de producto ---------- */
+let cur = null;
+function openItem(id){
+  const item = ALL[id];
+  cur = {item, sel:{}, qty:1};
+  (item.groups||[]).forEach(g => { if (g.def != null) cur.sel[g.key] = g.choices[g.def].l; });
+  $("#iName").textContent = item.name;
+  $("#iDesc").textContent = item.desc;
+  const cat = MENU.find(c => c.items.includes(item));
+  $("#iBody").innerHTML = photo(item, cat.emoji, "hero-ph") + (item.groups||[]).map(g => `
+    <div class="grp" data-g="${g.key}"><h4>${esc(g.label)} ${g.req ? "<em>· obligatorio</em>" : ""}</h4>
+    ${g.choices.map(c => `<label class="opt"><input type="radio" name="${g.key}" value="${esc(c.l)}" ${cur.sel[g.key]===c.l?"checked":""}>${esc(c.l)}${c.p ? `<span class="p">${money(c.p)}</span>` : ""}</label>`).join("")}</div>`).join("")
+    + `<label class="f" for="iNote">Notas (opcional)</label><textarea id="iNote" placeholder="Ej. sin cebolla, extra aderezo…"></textarea>`;
+  $("#iBody").querySelectorAll("input[type=radio]").forEach(r => r.onchange = () => {
+    cur.sel[r.name] = r.value; r.closest(".grp").classList.remove("err"); refreshItem();
+  });
+  refreshItem(); openSheet("#itemSheet");
+  $("#iBody").scrollTop = 0;
+}
+function refreshItem(){
+  $("#iQty").textContent = cur.qty;
+  const u = cur.item.price == null ? null : unit(cur.item, cur.sel);
+  $("#iTotal").textContent = u == null ? "Precio por confirmar" : money(u * cur.qty);
+}
+$("#iMinus").onclick = () => { if (cur.qty > 1) { cur.qty--; refreshItem(); } };
+$("#iPlus").onclick  = () => { if (cur.qty < 30) { cur.qty++; refreshItem(); } };
+$("#iAdd").onclick = () => {
+  const missing = (cur.item.groups||[]).filter(g => g.req && !cur.sel[g.key]);
+  if (missing.length){
+    missing.forEach(g => $(`[data-g="${g.key}"]`).classList.add("err"));
+    $(`[data-g="${missing[0].key}"]`).scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  const opts = (cur.item.groups||[]).map(g => cur.sel[g.key]).filter(Boolean);
+  const note = $("#iNote").value.trim();
+  const price = cur.item.price == null ? null : unit(cur.item, cur.sel);
+  const key = cur.item.id + "|" + opts.join(",") + "|" + note;
+  const ex = cart.find(l => l.key === key);
+  if (ex) ex.qty += cur.qty; else cart.push({key, id:cur.item.id, name:cur.item.name, opts, note, price, qty:cur.qty});
+  save(); renderBar(); closeSheets();
+};
+
+/* ---------- barra y carrito ---------- */
+function renderBar(){
+  const n = cartCount();
+  $("#bar").classList.toggle("show", n > 0);
+  $("#barN").textContent = n;
+  $("#barT").textContent = money(cartTotal()) + (hasUnpriced() ? " +" : "");
+}
+$("#barBtn").onclick = () => { renderCart(); openSheet("#cartSheet"); };
+
+function renderCart(){
+  if (!cart.length){
+    $("#cBody").innerHTML = `<div class="empty">Tu pedido está vacío 🍽️</div>`;
+    $("#cFoot").innerHTML = `<button class="btn" data-close style="justify-content:center">Ver menú</button>`;
+    $("#cFoot .btn").onclick = closeSheets; return;
+  }
+  $("#cBody").innerHTML = cart.map((l,i) => `
+    <div class="line"><div class="top"><span>${esc(l.name)}</span><span>${l.price == null ? "Por confirmar" : money(lineTotal(l))}</span></div>
+      ${l.opts.length || l.note ? `<div class="det">${esc(l.opts.join(" · "))}${l.opts.length && l.note ? "<br>" : ""}${l.note ? "📝 " + esc(l.note) : ""}</div>` : ""}
+      <div class="bot"><div class="qty"><button data-q="${i}" data-d="-1" aria-label="Menos">−</button><b>${l.qty}</b><button data-q="${i}" data-d="1" aria-label="Más">+</button></div>
+      <button class="rm" data-rm="${i}">Quitar</button></div></div>`).join("")
+  + `<label class="f">Tu nombre *</label><input type="text" id="cName" autocomplete="name" placeholder="¿A nombre de quién?" value="${esc(info.nombre)}">
+     <label class="f">¿Cómo lo quieres?</label>
+     <div class="seg"><label class="opt"><input type="radio" name="tipo" value="Recoger" ${info.tipo==="Recoger"?"checked":""}>Recoger</label>
+     <label class="opt"><input type="radio" name="tipo" value="A domicilio" ${info.tipo==="A domicilio"?"checked":""}>A domicilio</label></div>
+     <div id="dirBox" style="display:${info.tipo==="A domicilio"?"block":"none"}"><label class="f">Dirección de entrega *</label><input type="text" id="cDir" autocomplete="street-address" placeholder="Calle, número, colonia y referencias" value="${esc(info.dir)}"></div>
+     <label class="f">Comentarios generales (opcional)</label><textarea id="cNotes" placeholder="Ej. pago en efectivo, traer cambio de $500…">${esc(info.notas)}</textarea>`;
+  $("#cFoot").innerHTML = `<div class="total"><span>Total</span><span id="cTot">${money(cartTotal())}${hasUnpriced() ? " +" : ""}</span></div>
+    ${hasUnpriced() ? `<div class="note">+ bebidas: te confirmamos el precio por WhatsApp. Envío a domicilio gratis 🛵</div>` : `<div class="note">Envío a domicilio gratis 🛵</div>`}
+    <button class="btn wa" id="send">Enviar pedido por WhatsApp</button>`;
+  $("#send").onclick = send;
+}
+document.addEventListener("click", e => {
+  const q = e.target.closest("[data-q]");
+  if (q){ const l = cart[+q.dataset.q]; l.qty += +q.dataset.d; if (l.qty < 1) cart.splice(+q.dataset.q,1); afterCart(); }
+  const r = e.target.closest("[data-rm]");
+  if (r){ cart.splice(+r.dataset.rm,1); afterCart(); }
+});
+function afterCart(){ readForm(); save(); renderBar(); renderCart(); }
+function readForm(){
+  if (!$("#cName")) return;
+  info.nombre = $("#cName").value.trim();
+  info.tipo = (document.querySelector("input[name=tipo]:checked")||{}).value || "Recoger";
+  info.dir = $("#cDir") ? $("#cDir").value.trim() : info.dir;
+  info.notas = $("#cNotes").value.trim();
+}
+document.addEventListener("change", e => {
+  if (e.target.name === "tipo"){ $("#dirBox").style.display = e.target.value === "A domicilio" ? "block" : "none"; }
+});
+
+function send(){
+  readForm(); save();
+  let bad = false;
+  $("#cName").classList.toggle("err", !info.nombre);
+  if (!info.nombre) bad = true;
+  if (info.tipo === "A domicilio"){ $("#cDir").classList.toggle("err", !info.dir); if (!info.dir) bad = true; }
+  if (bad){ (document.querySelector(".err")||{}).scrollIntoView?.({behavior:"smooth", block:"center"}); return; }
+
+  const lines = cart.map(l => {
+    let t = `• ${l.qty}x ${l.name}`;
+    if (l.opts.length) t += ` (${l.opts.join(", ")})`;
+    t += l.price == null ? " — precio por confirmar" : ` — ${money(lineTotal(l))}`;
+    if (l.note) t += `\n   Nota: ${l.note}`;
+    return t;
+  }).join("\n");
+  const msg = [
+    `🍗 *Nuevo pedido — ${NEGOCIO}*`, "",
+    `👤 *Nombre:* ${info.nombre}`,
+    `🛵 *Tipo:* ${info.tipo}`,
+    info.tipo === "A domicilio" ? `📍 *Dirección:* ${info.dir}` : null,
+    "", "*Pedido:*", lines, "",
+    `💰 *Total:* ${money(cartTotal())}${hasUnpriced() ? " + bebidas por confirmar" : ""}`,
+    info.notas ? `\n📝 *Comentarios:* ${info.notas}` : null,
+  ].filter(x => x !== null).join("\n");
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+}
+
+renderBar();
+</script>
+</body>
+</html>
